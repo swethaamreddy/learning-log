@@ -341,3 +341,18 @@ FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
 - Findings: "Same Day" orders don't always ship the same day; 2015 had more lines but less sales → average sale per line fell
 - Mistakes: grouped by order_date (one group per day) instead of year-month; grouped by year-month (48 rows) when the question
   needed month number (12 rows) → GROUP BY level must match the question; first-year growth is unknown (NULL), not 0
+
+
+  ## Day 13 · SQL practice day
+- 12 mixed problems on Superstore (all of Days 8–12), each with a prediction or sanity check
+- Results: top customer profit 8,981 (matches Excel); 18 customers never got a discount; 492 products sold in all 4 regions;
+  avg order value by segment 449 / 466 / 472; worst month Jan 2015 (−3,281), best Dec 2016 (+17,885);
+  biggest city loss Philadelphia (−13,838); only Standard Class takes >5 days (1,824 lines);
+  11 customers placed their first order in 2017
+- Findings: 24 Same Day lines (4.4%) didn't ship the same day; 26.3% of Furniture sales come from >20% discounts
+  (Office Supplies 5.5%, Technology 15.3%); loss share by ship mode is similar (15.8–19.6%), so ship mode isn't a driver;
+  sub-categories above the company's average discount: Appliances, Binders, Bookcases, Chairs, Copiers, Machines, Tables
+- Repeat mistakes: GROUP BY order_date (one group per day) instead of the month expression; summed profit when the question
+  asked for % of sales; ROUND inside HAVING (0.155 rounds to 0.2 and passes a 0.156 threshold)
+- Rules: group by exactly the label you show; underline the measure first; round for display, never in a comparison;
+  name aliases for what they hold (order_month, deep_disc_sales_pct); single quotes for text ('Same Day')
