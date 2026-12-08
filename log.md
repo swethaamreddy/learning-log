@@ -356,3 +356,17 @@ FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
   asked for % of sales; ROUND inside HAVING (0.155 rounds to 0.2 and passes a 0.156 threshold)
 - Rules: group by exactly the label you show; underline the measure first; round for display, never in a comparison;
   name aliases for what they hold (order_month, deep_disc_sales_pct); single quotes for text ('Same Day')
+
+  ##Day 14
+  -Practice Problems
+
+  ## Day 15 · JOINs (Olist)
+- Loaded 9 Olist tables into one `olist.db`; counts: orders 99,441, order_items 112,650, customers 99,441, reviews 99,224
+- Learned INNER vs LEFT JOIN, aliases, keys and relationships: orders↔customers 1:1 (customer_id), orders↔items 1:many,
+  orders↔reviews not truly 1:1 (768 orders with no review, 547 with 2+); LEFT JOIN + IS NULL (or NOT EXISTS) finds missing matches
+- Results: SP has ~42% of orders and the top revenue (~5.9M BRL); 96,096 real customers, only 2,997 buy again (3.1% repeat rate);
+  775 orders have no items (113,425 = 112,650 + 775); 8.1% of delivered orders arrive late
+- Key finding (B2): late orders average 2.57 stars vs 4.29 on time, a 1.7-star drop
+- Mistakes: GROUP BY a right-table column after LEFT JOIN (NULLs became one fake group: 548 vs 547); unsummed column in SELECT
+  (revenue showed one random item); ELSE 0 inside AVG (late score 0.2); swapped customer_id vs customer_unique_id meaning;
+  fan-out: joining items before reviews weights multi-item orders more (4.03 vs 4.09)
