@@ -370,3 +370,17 @@ FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
 - Mistakes: GROUP BY a right-table column after LEFT JOIN (NULLs became one fake group: 548 vs 547); unsummed column in SELECT
   (revenue showed one random item); ELSE 0 inside AVG (late score 0.2); swapped customer_id vs customer_unique_id meaning;
   fan-out: joining items before reviews weights multi-item orders more (4.03 vs 4.09)
+
+  ## Day 16 · Multi-table joins + self joins (Olist)
+- Chained 3–4 tables (order_items → products → category translation; orders + customers + items + sellers);
+  checked row counts after each join; kept later joins LEFT once a chain uses LEFT JOIN
+- Results: top categories by revenue: health_beauty 1.26M, watches_gifts 1.21M, bed_bath_table 1.04M BRL;
+  610 products (1,603 items, ~180K BRL, ~1.3% of item revenue) have no category; items JOIN products = LEFT JOIN = 112,650
+  (every product_id exists and is unique); SP sellers bring in 10.2M BRL vs 5.9M from SP customers
+- Findings (B2): late rate highest in far states (CE 15.3%, BA 14.0%, RJ 13.5%), lowest in SP 5.9% and PR 5.0%;
+  64% of items cross state lines and are late 9.0% of the time vs 6.0% same-state; 2,466 seller pairs share a zip code
+- Self join: two aliases + a.id < b.id gives each pair once; alternatives: LAG/LEAD for previous rows, window aggregates
+  for row vs group, GROUP BY + HAVING for duplicates; self join is for pairs or two related rows side by side
+- Mistakes: compared zip codes when the question said state (underline the dimension too); COALESCE fallback taken
+  from the right table of a LEFT JOIN (use the left table); explained "count unchanged" wrongly (it means no orphans
+  and a one-to-one lookup); two runs disagreed (0 vs 610), so rerun both exactly before trusting either
