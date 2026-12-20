@@ -384,3 +384,17 @@ FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
 - Mistakes: compared zip codes when the question said state (underline the dimension too); COALESCE fallback taken
   from the right table of a LEFT JOIN (use the left table); explained "count unchanged" wrongly (it means no orphans
   and a one-to-one lookup); two runs disagreed (0 vs 610), so rerun both exactly before trusting either
+
+  ## Day 17 · Subqueries
+- Learned single-value subqueries in WHERE / HAVING / SELECT, IN lists, NOT EXISTS, and derived tables in FROM
+- Results: Superstore sub-categories above the company's average discount (no hard-coded 0.156): Binders 0.372 … Copiers 0.162;
+  32 Olist categories above the average item price (check sample sizes: pcs avg 1,098); 29,100 of 98,666 orders (~29.5%) are above
+  the average order value → skewed distribution (a few big orders pull the mean up; report the median too); 0 products never ordered
+- Findings (B2): national late rate 8.1%; Ceará 15.3% (~2×), SP 5.9%, PR 5.0%; bigger orders score slightly lower (4.00 vs 4.15),
+  about 10× smaller than the late-delivery effect (1.7 stars); review_id isn't unique: one review can cover several orders,
+  so orders ↔ reviews is many-to-many (the key is review_id + order_id)
+- Mistakes: hard-coded the national rate (10.18) and forgot the delivered filter; AVG in the outer SELECT collapsed all orders to one row;
+  HAVING without GROUP BY instead of WHERE; took an average from a table that didn't have the column; joined reviews before summing
+  (fan-out doubled totals); WHERE removed the group I wanted to compare; used an alias outside its subquery; no GROUP BY for the label
+- Rules: aggregate first, then join; to compare groups, label with CASE and GROUP BY (don't filter); per-order = GROUP BY order_id,
+  then average those totals (not AVG over items); never assume an *_id column is unique; NULL reviews stay out of AVG, but report the count
