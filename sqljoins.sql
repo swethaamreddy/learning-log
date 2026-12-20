@@ -357,3 +357,155 @@ WHERE r.order_status = 'delivered'
 GROUP BY route;
 
 
+SELECT AVG(order_total)
+  FROM (
+    SELECT order_id, SUM(price + freight_value) AS order_total
+    FROM order_items
+    GROUP BY order_id
+  );
+
+SELECT COUNT(*) AS orders_above_avg
+FROM (
+  SELECT order_id, SUM(price + freight_value) AS order_total
+  FROM order_items
+  GROUP BY order_id
+)
+WHERE order_total > (
+  SELECT AVG(order_total)
+  FROM (
+    SELECT order_id, SUM(price + freight_value) AS order_total
+    FROM order_items
+    GROUP BY order_id
+  )
+);
+
+
+SELECT CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+            THEN 'late' ELSE 'on time' END AS delivery,
+       COUNT(*) AS reviews,
+       ROUND(AVG(r.review_score), 2) AS avg_score
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date IS NOT NULL
+GROUP BY delivery;	
+
+SELECT COUNT(*)
+FROM orders
+WHERE customer_id IN (SELECT customer_id FROM customers WHERE customer_state = 'CE');
+
+SELECT 
+	COUNT(*) 
+FROM customers
+ ROUND(100.0 * SUM(CASE WHEN r.order_delivered_customer_date > r.order_estimated_delivery_date
+                              THEN 1 ELSE 0 END) / COUNT(*), 1) AS late_pct
+							  
+SELECT 
+	AVG(late_rate)
+FROM(
+	SELECT c.customer_state, ROUND(100.0 * SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+                              THEN 1 ELSE 0 END) / COUNT(*), 3) AS late_rate
+	FROM orders o 
+	JOIN customers c ON o.customer_id = c.customer_id
+	GROUP BY c.customer_state
+);
+
+
+SELECT COUNT(*)
+FROM products p
+WHERE NOT EXISTS (
+    SELECT 1 
+    FROM order_items o 
+    WHERE p.product_id = o.product_id
+);
+
+							  
+SELECT c.customer_state, ROUND(100.0 * SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+                              THEN 1 ELSE 0 END) / COUNT(*)) AS late_rate, 10.18 as nat_rate
+	
+FROM orders o 
+JOIN customers c ON o.customer_id = c.customer_id
+GROUP BY c.customer_state;
+
+
+SELECT COUNT(*) AS orders_above_avg
+FROM (
+  SELECT order_id, SUM(price + freight_value) AS order_total
+  FROM order_items o
+  JOIN order_reviews r ON 
+  GROUP BY order_id
+)
+WHERE order_total > (
+  SELECT AVG(order_total)
+  FROM (
+    SELECT order_id, SUM(price + freight_value) AS order_total
+    FROM order_items
+    GROUP BY order_id
+  )
+);
+SELECT 
+	order_id, total_value
+FROM 
+(SELECT order_id, SUM(price+freight_value) AS total_value 
+FROM order_items o
+JOIN 
+GROUP BY order_id)
+WHERE total_value >
+(SELECT AVG(total_value)
+FROM 
+(SELECT order_id, SUM(price+freight_value) AS total_value 
+FROM order_items 
+GROUP BY order_id)
+)
+ORDER BY total_value DESC;
+ SELECT 
+	COUNT(*) AS total
+FROM order_items o 
+LEFT JOIN order_reviews r ON o.order_id = r.order_id
+GROUP BY o.order_id;
+
+SELECT 
+	COUNT(*) AS total
+FROM order_items o 
+LEFT JOIN order_reviews r ON o.order_id = r.order_id
+GROUP BY o.order_id
+HAVING COUNT(*) > 1;
+
+SELECT CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+            THEN 'late' ELSE 'on time' END AS delivery,
+       COUNT(*) AS reviews,
+       ROUND(AVG(r.review_score), 2) AS avg_score
+FROM orders o
+JOIN order_reviews r ON o.order_id = r.order_id
+WHERE o.order_status = 'delivered'
+  AND o.order_delivered_customer_date IS NOT NULL
+GROUP BY delivery;	
+
+SELECT CASE WHEN t.order_total > (SELECT AVG(order_total)
+                                  FROM (SELECT order_id, SUM(price + freight_value) AS order_total
+                                        FROM order_items GROUP BY order_id))
+            THEN 'above average' ELSE 'at or below average' END AS order_size,
+       COUNT(DISTINCT t.order_id) AS orders,
+       COUNT(r.review_score) AS reviews,
+       ROUND(AVG(r.review_score), 2) AS avg_score
+FROM (SELECT order_id, SUM(price + freight_value) AS order_total
+      FROM order_items
+      GROUP BY order_id) t
+LEFT JOIN order_reviews r ON t.order_id = r.order_id
+GROUP BY order_size;
+
+
+SELECT COUNT(*) AS orders_above_avg
+FROM (
+  SELECT order_id, SUM(price + freight_value) AS order_total
+  FROM order_items
+  GROUP BY order_id
+)
+WHERE order_total > (
+  SELECT AVG(order_total)
+  FROM (
+    SELECT order_id, SUM(price + freight_value) AS order_total
+    FROM order_items
+    GROUP BY order_id
+  )
+);
